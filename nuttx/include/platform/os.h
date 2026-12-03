@@ -162,11 +162,7 @@ typedef struct esp_os_task_notify_s esp_os_task_notify_t;
 #define pdPASS  0
 #define portMAX_DELAY 0xfffffffful
 
-#ifdef CONFIG_SMP
-#  define portNUM_PROCESSORS CONFIG_SMP_NCPUS
-#else
-#  define portNUM_PROCESSORS 1
-#endif
+#define portNUM_PROCESSORS CPU_SETSIZE
 
 /* Spinlock initialization for static array initialization */
 #define portMUX_INITIALIZER_UNLOCKED {}
