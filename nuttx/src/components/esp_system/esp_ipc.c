@@ -20,6 +20,7 @@
 #include <string.h>
 #include <assert.h>
 #include <debug.h>
+#include <sched.h>
 
 #include <sched/sched.h>
 
@@ -60,17 +61,17 @@ typedef enum
  * Private Data
  ****************************************************************************/
 
-static FAR struct tcb_s *s_ipc_task_handle[CONFIG_SMP_NCPUS];
-static mutex_t s_ipc_mutex[CONFIG_SMP_NCPUS];
-static sem_t s_ipc_ack[CONFIG_SMP_NCPUS];
-static sem_t s_ipc_notify[CONFIG_SMP_NCPUS];
-static volatile esp_ipc_func_t s_func[CONFIG_SMP_NCPUS];
-static void * volatile s_func_arg[CONFIG_SMP_NCPUS];
-static esp_ipc_wait_t volatile s_wait_for[CONFIG_SMP_NCPUS];
+static FAR struct tcb_s *s_ipc_task_handle[CPU_SETSIZE];
+static mutex_t s_ipc_mutex[CPU_SETSIZE];
+static sem_t s_ipc_ack[CPU_SETSIZE];
+static sem_t s_ipc_notify[CPU_SETSIZE];
+static volatile esp_ipc_func_t s_func[CPU_SETSIZE];
+static void * volatile s_func_arg[CPU_SETSIZE];
+static esp_ipc_wait_t volatile s_wait_for[CPU_SETSIZE];
 
-static volatile esp_ipc_func_t s_no_block_func[CONFIG_SMP_NCPUS];
-static volatile bool s_no_block_func_and_arg_are_ready[CONFIG_SMP_NCPUS];
-static void * volatile s_no_block_func_arg[CONFIG_SMP_NCPUS];
+static volatile esp_ipc_func_t s_no_block_func[CPU_SETSIZE];
+static volatile bool s_no_block_func_and_arg_are_ready[CPU_SETSIZE];
+static void * volatile s_no_block_func_arg[CPU_SETSIZE];
 
 static volatile bool s_ipc_initialized = false;
 
@@ -106,7 +107,7 @@ static int ipc_task(int argc, char *argv[])
           s_no_block_func[cpuid] = NULL;
         }
 
-#if CONFIG_SMP_NCPUS > 1
+#if CPU_SETSIZE > 1
       if (s_func[cpuid])
         {
           /* We need to cache s_func, s_func_arg and ipc_ack variables
@@ -133,7 +134,7 @@ static int ipc_task(int argc, char *argv[])
               PANIC();
             }
         }
-#endif /* CONFIG_SMP_NCPUS > 1 */
+#endif /* CPU_SETSIZE > 1 */
     }
 
   return OK;
@@ -249,7 +250,7 @@ static void esp_ipc_init(void)
 
   /* Initialize synchronization primitives and create tasks for each CPU */
 
-  for (cpu = 0; cpu < CONFIG_SMP_NCPUS; cpu++)
+  for (cpu = 0; cpu < CPU_SETSIZE; cpu++)
     {
       nxmutex_init(&s_ipc_mutex[cpu]);
       nxsem_init(&s_ipc_ack[cpu], 0, 0);
@@ -299,7 +300,7 @@ static esp_err_t esp_ipc_call_and_wait(uint32_t cpu_id, esp_ipc_func_t func,
 
   esp_ipc_ensure_init();
 
-  if (cpu_id >= CONFIG_SMP_NCPUS)
+  if (cpu_id >= CPU_SETSIZE)
     {
       return ESP_ERR_INVALID_ARG;
     }
@@ -397,7 +398,7 @@ esp_err_t esp_ipc_call_nonblocking(uint32_t cpu_id, esp_ipc_func_t func,
 {
   esp_ipc_ensure_init();
 
-  if (cpu_id >= CONFIG_SMP_NCPUS || s_ipc_task_handle[cpu_id] == NULL)
+  if (cpu_id >= CPU_SETSIZE || s_ipc_task_handle[cpu_id] == NULL)
     {
       return ESP_ERR_INVALID_ARG;
     }
