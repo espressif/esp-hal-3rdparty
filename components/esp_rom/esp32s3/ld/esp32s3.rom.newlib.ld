@@ -26,11 +26,13 @@ atol = 0x400014dc;
 strtol = 0x400014e8;
 strtoul = 0x400014f4;
 PROVIDE( fflush = 0x40001500 );
+#ifndef __NuttX__
 PROVIDE( _fflush_r = 0x4000150c );
 PROVIDE( _fwalk = 0x40001518 );
 PROVIDE( _fwalk_reent = 0x40001524 );
 PROVIDE( __swbuf_r = 0x40001548 );
 __swbuf = 0x40001554;
+#endif
 toupper = 0x40001314;
 tolower = 0x40001320;
 isalnum = 0x40001284;
