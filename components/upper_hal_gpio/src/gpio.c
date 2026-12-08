@@ -601,7 +601,7 @@ esp_err_t gpio_uninstall_isr_service(void)
     gpio_context.gpio_isr_handle = NULL;
     gpio_context.isr_core_id = GPIO_ISR_CORE_ID_UNINIT;
     esp_os_exit_critical(&gpio_context.gpio_spinlock);
-    esp_intr_free(gpio_isr_handle_free);
+    esp_os_intr_free(gpio_isr_handle_free);
     free(gpio_isr_func_free);
     return ESP_OK;
 }
